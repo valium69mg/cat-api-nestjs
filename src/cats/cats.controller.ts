@@ -28,4 +28,9 @@ export class CatsController {
     getAll() {
         return this.catsService.findAll();
     }
+
+    @Get("/:id")
+    getById(@Param('id') id : string) {
+        return this.catsService.findById(id);
+    }
 }
