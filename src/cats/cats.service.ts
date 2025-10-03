@@ -25,4 +25,18 @@ export class CatsService {
         }
         throw new HttpException('Cat not found', HttpStatus.NOT_FOUND);     
     }
+
+    async deleteById(id: string): Promise<void> {
+    const index = this.cats.findIndex(c => c.id === id);
+    
+    if (index !== -1) {
+        this.cats.splice(index, 1); // remove the cat from the array
+        return;
+    }
+
+    throw new HttpException('Cat not found', HttpStatus.NOT_FOUND);
+    }
+
 }
+
+

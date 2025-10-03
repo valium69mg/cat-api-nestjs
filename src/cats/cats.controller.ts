@@ -1,7 +1,10 @@
-import { Controller, HttpException, HttpStatus } from '@nestjs/common';
-import { Get, Post, Req, Body, Param } from '@nestjs/common';
+import { Controller, HttpException, HttpStatus, UseGuards } from '@nestjs/common';
+import { Get, Post, Req, Body, Param, Delete } from '@nestjs/common';
 import { CreateCatDto } from './dto/create-cat.dto';
 import { CatsService } from './cats.service';
+import { JwtAuthGuard } from 'src/guards/jwt-auth.guard';
+import { Roles } from 'src/decorators/roles.decorator';
+import { RolesGuard } from 'src/guards/roles.guard';
 
 @Controller('cats')
 export class CatsController {
@@ -33,4 +36,12 @@ export class CatsController {
     getById(@Param('id') id : string) {
         return this.catsService.findById(id);
     }
+
+    @Delete('/:id')
+    @Roles(['admin'])
+    @UseGuards(JwtAuthGuard, RolesGuard) 
+    deleteById(@Param('id') id : string) {
+        return this.catsService.deleteById(id);
+    }
+
 }
