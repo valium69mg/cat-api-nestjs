@@ -1,4 +1,4 @@
-import { Controller } from '@nestjs/common';
+import { Controller, HttpException, HttpStatus } from '@nestjs/common';
 import { Get, Post, Req, Body, Param } from '@nestjs/common';
 import { CreateCatDto } from './dto/create-cat.dto';
 import { CatsService } from './cats.service';
@@ -11,6 +11,11 @@ export class CatsController {
     @Get('meow')
     meow() : object {
         return {message: "meow"};
+    }
+
+    @Get('bark')
+    bark(): object {
+        throw new HttpException('Cats do not bark', HttpStatus.FORBIDDEN);
     }
 
     @Post()
