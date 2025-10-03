@@ -1,42 +1,34 @@
-import { CreateCatDto } from "./dto/create-cat.dto";
-import { Cat } from "./interfaces/cat-interface"
-import { HttpException, Injectable, HttpStatus } from "@nestjs/common";
+// cats.service.ts
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Cat } from './cats.entity';
+import { CreateCatDto } from './dto/create-cat.dto';
 
 @Injectable()
 export class CatsService {
-    private cats: Cat[] = [] 
+  constructor(
+    @InjectRepository(Cat)
+    private readonly catRepository: Repository<Cat>,
+  ) {}
 
-    create(catDto: CreateCatDto) {
-        let cat = {
-            ...catDto,
-            id: Date.now().toString()
-        }
-        this.cats.push(cat);
-    }
+  async create(catDto: CreateCatDto): Promise<Cat> {
+    const cat = this.catRepository.create(catDto);
+    return this.catRepository.save(cat);
+  }
 
-    async findAll(): Promise<Cat[]> {
-        return this.cats;
-    }
+  async findAll(): Promise<Cat[]> {
+    return this.catRepository.find();
+  }
 
-    async findById(id : string): Promise<Cat | null> {
-        let cat = this.cats.find(c => c.id === id);
-        if (cat !== undefined) {
-            return cat;
-        }
-        throw new HttpException('Cat not found', HttpStatus.NOT_FOUND);     
-    }
+  async findById(id: string): Promise<Cat> {
+    const cat = await this.catRepository.findOne({ where: { id } });
+    if (!cat) throw new NotFoundException('Cat not found');
+    return cat;
+  }
 
-    async deleteById(id: string): Promise<void> {
-    const index = this.cats.findIndex(c => c.id === id);
-    
-    if (index !== -1) {
-        this.cats.splice(index, 1); // remove the cat from the array
-        return;
-    }
-
-    throw new HttpException('Cat not found', HttpStatus.NOT_FOUND);
-    }
-
+  async deleteById(id: string): Promise<void> {
+    const result = await this.catRepository.delete(id);
+    if (result.affected === 0) throw new NotFoundException('Cat not found');
+  }
 }
-
-
