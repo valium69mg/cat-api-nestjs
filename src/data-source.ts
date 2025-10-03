@@ -18,6 +18,6 @@ export const AppDataSource = new DataSource({
   password: process.env.DB_PASS,
   database: process.env.DB_NAME,
   entities: [Cat],
-  migrations: ['src/migrations/*.ts'],
+  //migrations: ['src/migrations/*.ts'],
   synchronize: false,
 });
