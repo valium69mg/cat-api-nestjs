@@ -1,5 +1,5 @@
 import { Controller, HttpException, HttpStatus, UseGuards } from '@nestjs/common';
-import { Get, Post, Req, Body, Param, Delete } from '@nestjs/common';
+import { Get, Post, Req, Body, Param, Delete, Put } from '@nestjs/common';
 import { CreateCatDto } from './dto/create-cat.dto';
 import { CatsService } from './cats.service';
 import { JwtAuthGuard } from 'src/guards/jwt-auth.guard';
@@ -25,6 +25,12 @@ export class CatsController {
     create(@Body() createCatDto: CreateCatDto) : object {
         this.catsService.create(createCatDto);
         return {message: "Cat created succesfully"}
+    }
+
+    @Put('/:id')
+    update(@Body() createCatDto: CreateCatDto, @Param('id') id : string) : object {
+        this.catsService.update(createCatDto, id);
+        return {message: "Cat updated succesfully"}
     }
 
     @Get("/all")

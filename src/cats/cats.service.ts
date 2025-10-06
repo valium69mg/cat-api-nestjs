@@ -17,6 +17,13 @@ export class CatsService {
     return this.catRepository.save(cat);
   }
 
+  async update(catDto: CreateCatDto, id: string): Promise<void> {
+    const result = await this.catRepository.update(id, catDto);
+    if (result.affected === 0) {
+      throw new NotFoundException('Cat not found');
+    }
+  }
+
   async findAll(): Promise<Cat[]> {
     return this.catRepository.find();
   }
